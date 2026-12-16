@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading;
+using BepInEx;
 using UnityEngine;
 using Object = System.Object;
 
@@ -26,7 +27,12 @@ namespace Trudograd.NuclearEdition
 
         private void Awake()
         {
-            _watcher = new FileSystemWatcher(ModEnvironment.DirectoryAbsolutePath, "*") {IncludeSubdirectories = true};
+            String configDirectory = Paths.ConfigPath;
+            if (String.IsNullOrEmpty(configDirectory))
+                configDirectory = Path.GetFullPath(Path.Combine(ModEnvironment.DirectoryAbsolutePath, "..", "config"));
+            Directory.CreateDirectory(configDirectory);
+
+            _watcher = new FileSystemWatcher(configDirectory, "*") {IncludeSubdirectories = false};
             _watcher.Created += WatcherOnCreated;
             _watcher.Renamed += WatcherOnRenamed;
             _watcher.Deleted += WatcherOnDeleted;

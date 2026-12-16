@@ -1,6 +1,5 @@
 ﻿using System;
 using HarmonyLib;
-using Trudograd.NuclearEdition.GameAPI;
 using UnityEngine;
 
 namespace Trudograd.NuclearEdition
@@ -17,42 +16,28 @@ namespace Trudograd.NuclearEdition
             Debug.Log($"[{nameof(NuclearEdition)}] Apply patch: {nameof(PlayerSelection_ShowOutline)}");
         }
 	    
+        public const PlayerSelection.SelectionType Locked = (PlayerSelection.SelectionType)5;
+
         public static void Prefix(PlayerSelection __instance, EntityComponent entity, ref PlayerSelection.SelectionType type, Single intensity = 0f)
         {
-            const PlayerSelection.SelectionType GrayColor = unchecked((PlayerSelection.SelectionType)0xFF____80_80_80);
-            const PlayerSelection.SelectionType VioletColor = unchecked((PlayerSelection.SelectionType) 0xFF__EA_04_FF);
-
-            if (type != PlayerSelection.SelectionType.Select)
+            // Gray for empty containers/bodies and yellow for looted ones are handled by
+            // the vanilla ShowOutline. Only add a dedicated SelectionType(5) for locked
+            // containers/doors so they use the same outline + breathing intensity path.
+            if (type != PlayerSelection.SelectionType.Select || entity == null)
                 return;
-            
+
             if (Game.World.Player.CharacterComponent.Character.Hallucinating.Level != ConditionLevel.Normal)
                 return;
-            
-            if (entity is CharacterComponent characterComponent)
-            {
-                if (CharacterComponentHelper.TryGetLootCost(characterComponent, out var cost) && cost == 0)
-                    type = GrayColor;
-            }
-            else if (entity is ChestComponent chestComponent)
-            {
-                Chest chest = chestComponent.chest;
-                if (chest.lockLevel != 0)
-                {
-                    type = VioletColor;
-                    return;
-                }
 
-                if (chest.Inventory.Count == 0)
-                    type = GrayColor;
+            if (entity is ChestComponent chestComponent)
+            {
+                if (chestComponent.chest != null && chestComponent.chest.lockLevel != 0)
+                    type = Locked;
             }
             else if (entity is DoorComponent doorComponent)
             {
-                var door = doorComponent.door;
-                if (door.lockLevel != 0)
-                {
-                    type = VioletColor;
-                    return;
-                }
+                if (doorComponent.door != null && doorComponent.door.lockLevel != 0)
+                    type = Locked;
             }
         }
     }

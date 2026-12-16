@@ -37,6 +37,7 @@
       <Reference Include="System.Core" />
 	  <Reference Include="UnityEngine" />
       <Reference Include="UnityEngine.CoreModule" />
+      <Reference Include="UnityEngine.AudioModule" />
     </ItemGroup>
 	
     <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />

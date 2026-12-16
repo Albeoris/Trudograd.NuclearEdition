@@ -8,8 +8,10 @@ namespace Trudograd.NuclearEdition.Dialog
 {
     public static class AnswerChanceFormatter
     {
-        const String ColorTagBegin = "<b><color=#ffffffff>[";
-        const String ColorTagEnd = "]</color></b>";
+        // Asian languages (zh/cht/jp/ko) clear Localization.TagBeginBold/TagEndBold,
+        // so the bold tags must be taken from Localization instead of being hardcoded.
+        private static String ColorTagBegin => Localization.TagBeginBold + "<color=#ffffffff>[";
+        private static String ColorTagEnd => "]</color>" + Localization.TagEndBold;
 
         public static void TryReplaceText(StateNode stateNode, ref String result)
         {
@@ -48,7 +50,7 @@ namespace Trudograd.NuclearEdition.Dialog
             Byte g = (Byte) (color.g * 255);
             Byte b = (Byte) (color.b * 255);
             Byte a = (Byte) (color.a * 255);
-            String colorText = $"<b><color=#{r:x2}{g:x2}{b:x2}{a:x2}>[";
+            String colorText = $"{Localization.TagBeginBold}<color=#{r:x2}{g:x2}{b:x2}{a:x2}>[";
             sb.Replace(ColorTagBegin, colorText, colorIndexBegin, ColorTagBegin.Length);
 
             // Add sufix

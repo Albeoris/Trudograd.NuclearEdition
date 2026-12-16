@@ -23,8 +23,30 @@ namespace Trudograd.NuclearEdition
 
         public static void Postfix(PlayerSelection.Mode ____mode, EntityComponent entity, ref Boolean __result)
         {
-            if (!__result)
+            if (entity == null)
                 return;
+
+            // The current game filters out all doors from the highlight list. Let locked
+            // doors/chests enter the list so ShowOutline can draw them with the locked color.
+            if (!__result)
+            {
+                if (____mode == PlayerSelection.Mode.Highlighter || ____mode == PlayerSelection.Mode.Scanner)
+                {
+                    if (entity is DoorComponent doorComponent && doorComponent.door != null && doorComponent.door.lockLevel != 0)
+                    {
+                        __result = true;
+                        return;
+                    }
+
+                    if (entity is ChestComponent chestComponent && chestComponent.chest != null && chestComponent.chest.lockLevel != 0)
+                    {
+                        __result = true;
+                        return;
+                    }
+                }
+
+                return;
+            }
 
             if (____mode != PlayerSelection.Mode.Scanner)
                 return;

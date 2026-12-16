@@ -5,7 +5,7 @@ using UnityEngine;
 namespace Trudograd.NuclearEdition
 {
     /// <summary>
-    /// Adds the ability to specify a custom color for highlighting.
+    /// Adds a dedicated SelectionType for locked containers/doors and returns its outline color.
     /// </summary>
     [HarmonyPatch(typeof(PlayerSelection))]
     [HarmonyPatch("GetColorBySelection")]
@@ -18,16 +18,12 @@ namespace Trudograd.NuclearEdition
 
         public static Boolean Prefix(PlayerSelection __instance, PlayerSelection.SelectionType type, ref Color __result)
         {
-            UInt32 colorBits = (UInt32) type;
-            if (colorBits < 0x01000000)
+            if (type != PlayerSelection_ShowOutline.Locked)
                 return HarmonyPrefixResult.CallOriginal;
 
-            Single a = ((colorBits & 0xFF_00_00_00) >> 24) / 256.0f;
-            Single r = ((colorBits & 0x00_FF_00_00) >> 16) / 256.0f;
-            Single g = ((colorBits & 0x00_00_FF_00) >> 8) / 256.0f;
-            Single b = (colorBits & 0x00_00_00_FF) / 256.0f;
-
-            __result = new Color(r, g, b, a);
+            // Uses the same native selection color path as gray/yellow/green/red.
+            // ShowOutline multiplies this color by the breathing intensity from Update.
+            __result = new Color(0.78f, 0.36f, 1.0f, 1.0f);
             return HarmonyPrefixResult.SkipOriginal;
         }
     }

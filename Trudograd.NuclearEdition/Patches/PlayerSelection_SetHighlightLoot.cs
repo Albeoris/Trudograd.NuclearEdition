@@ -6,6 +6,8 @@ namespace Trudograd.NuclearEdition
 {
     /// <summary>
     /// Allows to turn on the highlight mode if the scanner is working.
+    /// When the highlight mode is active, StatusHUD_HasScanner silences the scanner
+    /// wave and sound; closing the highlight mode returns to scanner mode.
     /// </summary>
     [HarmonyPatch(typeof(PlayerSelection))]
     [HarmonyPatch(nameof(PlayerSelection.SetHighlightLoot))]

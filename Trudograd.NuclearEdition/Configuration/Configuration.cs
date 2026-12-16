@@ -1,5 +1,6 @@
 ﻿using System;
 using System.IO;
+using BepInEx;
 using UnityEngine;
 
 namespace Trudograd.NuclearEdition
@@ -13,12 +14,17 @@ namespace Trudograd.NuclearEdition
         public static BombaganConfiguration Bombagan => _instance.Bombagan;
         public static DialogConfiguration Dialog => _instance.Dialog;
         public static ScannerConfiguration Scanner => _instance.Scanner;
+        public static CameraConfiguration Camera => _instance.Camera;
 
         static Configuration()
         {
             try
             {
-                ConfigurationFilePath = Path.GetFullPath(Path.Combine(ModEnvironment.DirectoryAbsolutePath, "Config.txt")).Replace('\\', '/');
+                String configDirectory = Paths.ConfigPath;
+                if (String.IsNullOrEmpty(configDirectory))
+                    configDirectory = Path.Combine(ModEnvironment.DirectoryAbsolutePath, "..", "config");
+                Directory.CreateDirectory(configDirectory);
+                ConfigurationFilePath = Path.GetFullPath(Path.Combine(configDirectory, ModConstants.Id + ".cfg")).Replace('\\', '/');
 
                 The<ModDirectoryWatcher>.Instance.FileChanged += OnFileChanged;
                 The<ModDirectoryWatcher>.Instance.FileDeleted += OnFileDeleted;
@@ -59,6 +65,16 @@ namespace Trudograd.NuclearEdition
                 Debug.Log($"[{nameof(NuclearEdition)}] Load configuration: {ConfigurationFilePath}");
                 using (var input = File.OpenText(ConfigurationFilePath))
                     ConfigurationSerializer.Read(_instance, input);
+            }
+            else
+            {
+                String legacyPath = Path.Combine(ModEnvironment.DirectoryAbsolutePath, "Config.txt");
+                if (File.Exists(legacyPath))
+                {
+                    Debug.Log($"[{nameof(NuclearEdition)}] Migrate configuration: {legacyPath}");
+                    using (var input = File.OpenText(legacyPath))
+                        ConfigurationSerializer.Read(_instance, input);
+                }
             }
 
             WriteConfiguration();
